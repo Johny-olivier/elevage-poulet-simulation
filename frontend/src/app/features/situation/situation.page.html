@@ -1,0 +1,79 @@
+<section class="page-grid">
+    <app-page-header title="Situation des lots"
+        subtitle="Calculez les indicateurs et le benefice estime pour une date precise."
+        icon="fa-solid fa-table-list" />
+
+    <app-card title="Filtre date" subtitle="Selectionnez la date de calcul.">
+        <form [formGroup]="filterForm" (ngSubmit)="loadSituation()" class="filter-row">
+            <label>
+                Date de reference
+                <input formControlName="date" type="date" />
+            </label>
+            <button class="btn btn-primary" type="submit">Calculer la situation</button>
+        </form>
+    </app-card>
+
+    @if (chargement) {
+    <app-loader message="Calcul en cours..." />
+    }
+
+    @if (!chargement && messageErreur) {
+    <p class="banner error">{{ messageErreur }}</p>
+    }
+
+    @if (!chargement && resultatSituation && resultatSituation.lots.length === 0) {
+    <app-empty-state message="Aucune donnee pour la date selectionnee." icon="fa-solid fa-calendar-xmark" />
+    }
+
+    @if (resultatSituation && resultatSituation.lots.length > 0) {
+    <app-card title="Resultat du calcul">
+        <div class="table-wrap">
+            <table class="table table-striped table-hover table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Lot</th>
+                        <th>NB akoho</th>
+                        <th>Maty</th>
+                        <th>Prix achat</th>
+                        <th>Sakafo Lany</th>
+                        <th>Vidin'ny sakafo</th>
+                        <th>Poids moyen</th>
+                        <th>Valeur akoho</th>
+                        <th>NB atody</th>
+                        <th>Valeur atody</th>
+                        <th>Benefice estime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (lot of resultatSituation.lots; track lot.lot_id) {
+                    <tr>
+                        <td>{{ lot.lot_id }}</td>
+                        <td>
+                            <div>{{ lot.nombre_poulets }}</div>
+                            <div class="cell-sub">{{ lot.nombre_lahy }} LAHY / {{ lot.nombre_vavy }} VAVY</div>
+                        </td>
+                        <td>
+                            <div>{{ lot.morts }}</div>
+                            <div class="cell-sub">{{ lot.morts_lahy }} LAHY / {{ lot.morts_vavy }} VAVY</div>
+                        </td>
+                        <td>{{ lot.prix_achat | ariary:2 }}</td>
+                        <td>{{ lot.nourriture_totale_grammes | poids }}</td>
+                        <td>{{ lot.cout_nourriture | ariary:2 }}</td>
+                        <td>{{ lot.poids_moyen_grammes | poids }}</td>
+                        <td>{{ lot.valeur_poulets | ariary:2 }}</td>
+                        <td>{{ lot.oeufs_non_incubes }}</td>
+                        <td>{{ lot.valeur_oeufs | ariary:2 }}</td>
+                        <td><strong>{{ lot.benefice_estime | ariary:2 }}</strong></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="summary-row" style="margin-top: 0.8rem;">
+            <div><strong>DATE :</strong> {{ resultatSituation.date_selectionnee | dateFr }}</div>
+            <div><strong>TOTAL LOTS :</strong> {{ resultatSituation.resume.total_lots }}</div>
+            <div><strong>BENEFICE TOTAL :</strong> {{ resultatSituation.resume.benefice_total_estime | ariary:2 }}</div>
+        </div>
+    </app-card>
+    }
+</section>

@@ -1,0 +1,89 @@
+<section class="page-grid">
+  @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+  @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+  <app-card [title]="raceEnEdition ? 'Modifier une race' : 'Ajouter une race'" subtitle="Identifiants et descriptions des races.">
+    <form [formGroup]="raceForm" (ngSubmit)="submitRace()" class="form-grid four-col">
+        <label>Code race<input formControlName="race" /></label>
+        <label>Nom race<input formControlName="libelle" /></label>
+        <label>Description<input formControlName="description" /></label>
+        <label>Duree incubation (jours)<input formControlName="duree_incubation_jours" type="number" min="0" /></label>
+        <label>Capacite pondaison / poule<input formControlName="capacite_pondaison" type="number" min="0" /></label>
+        <label>Lamokana (%)<input formControlName="pourcentage_lamokana" type="number" min="0" max="100" step="0.01" /></label>
+        <label>
+          Sexe incubation
+          <select formControlName="sexe_incubation">
+            <option value="L">Lahy (male)</option>
+            <option value="V">Vavy (femelle)</option>
+          </select>
+        </label>
+        <label>Pourcentage sexe incubation (%)<input formControlName="pourcentage_incubation" type="number" min="0" max="100" step="0.01" /></label>
+        <label>
+          Mortalites ciblees
+          <select formControlName="sexe_mortalite">
+            <option value="L">Lahy (male)</option>
+            <option value="V">Vavy (femelle)</option>
+          </select>
+        </label>
+        <label>
+          Mortalites (%)
+          <input formControlName="pourcentage_mortalite" type="number" min="0" max="100" step="0.01" />
+        </label>
+        <div class="actions">
+          <button class="btn btn-primary" [disabled]="enregistrement" type="submit">
+            {{ raceEnEdition ? 'Enregistrer modification' : 'Ajouter race' }}
+          </button>
+          @if (raceEnEdition) {
+            <button class="btn btn-muted" type="button" (click)="cancelEdit()">Annuler</button>
+          }
+        </div>
+      </form>
+  </app-card>
+
+  <app-card title="Liste des races" subtitle="Consultez et mettez a jour les races existantes.">
+    @if (chargement) { <app-loader message="Chargement des races..." /> }
+    @if (!chargement && races.length === 0) { <app-empty-state message="Aucune race enregistree." /> }
+    @if (!chargement && races.length > 0) {
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>Duree incubation</th>
+              <th>Capacite ponte</th>
+              <th>% Lamokana</th>
+              <th>Incubation</th>
+              <th>Mortalites</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (race of races; track race.race) {
+              <tr>
+                <td>{{ race.race }}</td>
+                <td>{{ race.libelle || '-' }}</td>
+                <td>{{ race.description || '-' }}</td>
+                <td>{{ race.duree_incubation_jours }} jours</td>
+                <td>{{ race.capacite_pondaison }} oeufs max</td>
+                <td>{{ race.pourcentage_lamokana }} %</td>
+                <td>
+                  {{ race.pourcentage_incubation }} % {{ race.sexe_incubation === 'L' ? 'Lahy' : 'Vavy' }}
+                  <span class="cell-sub">
+                    / {{ 100 - race.pourcentage_incubation }} % {{ race.sexe_incubation === 'L' ? 'Vavy' : 'Lahy' }}
+                  </span>
+                </td>
+                <td>{{ race.pourcentage_mortalite }} % {{ race.sexe_mortalite === 'L' ? 'Lahy' : 'Vavy' }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-mini btn-primary" type="button" (click)="beginEdit(race)">Modifier</button>
+                  <button class="btn btn-mini btn-danger" type="button" (click)="removeRace(race.race)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+</section>

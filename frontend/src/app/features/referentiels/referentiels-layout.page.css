@@ -1,0 +1,33 @@
+.sub-nav {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.sub-nav a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  color: var(--text-2);
+  font-weight: 700;
+  border: 1px solid transparent;
+  transition: all 140ms ease;
+}
+
+.sub-nav a.active {
+  background: var(--primary-100);
+  color: var(--primary-700);
+  border-color: rgba(14, 124, 134, 0.3);
+}
+
+.sub-nav a:hover {
+  background: rgba(14, 124, 134, 0.08);
+}

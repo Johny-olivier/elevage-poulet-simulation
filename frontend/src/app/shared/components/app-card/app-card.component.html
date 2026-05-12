@@ -1,0 +1,11 @@
+<section class="panel card-shell">
+    @if (title) {
+    <div class="card-head">
+        <h2>{{ title }}</h2>
+        @if (subtitle) {
+        <p>{{ subtitle }}</p>
+        }
+    </div>
+    }
+    <ng-content />
+</section>

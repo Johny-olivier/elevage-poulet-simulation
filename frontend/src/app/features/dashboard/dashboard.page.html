@@ -1,0 +1,102 @@
+<section class="page-grid">
+    <app-page-header 
+        title="Tableau de bord"
+        subtitle="Pilotez l elevage avec un parcours simple: referentiels, lots, operations puis situation."
+        icon="fa-solid fa-chart-line" 
+    />
+
+    <app-card title="Parcours rapide" subtitle="Suivez l ordre logique des operations.">
+        <section class="workflow row g-3">
+            <div class="col-12 col-md-6 col-xl-3">
+                <a routerLink="/referentiels/races" class="step">
+                    <em>1</em><span>Referentiels</span><small>Races, croissance et parametres</small>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <a routerLink="/lots" class="step">
+                    <em>2</em><span>Lots</span><small>Ajout manuel et suivi des lots auto</small>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <a routerLink="/operations" class="step">
+                    <em>3</em><span>Operations</span><small>Pontes, incubations, mortalites</small>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <a routerLink="/situation" class="step">
+                    <em>4</em><span>Situation</span><small>Analyse complete par date</small>
+                </a>
+            </div>
+        </section>
+    </app-card>
+
+    <section class="row g-3">
+        <div class="col-12 col-md-6 col-xl-3">
+            <app-stat-card label="Lots enregistres" [value]="'' + lots.length" icon="fa-solid fa-layer-group" />
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <app-stat-card label="Poulets initiaux" [value]="'' + totalPouletsInitiaux"
+                icon="fa-solid fa-drumstick-bite" />
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <app-stat-card label="Investissement initial" [value]="totalInvestissementInitial | ariary:2"
+                icon="fa-solid fa-sack-dollar" />
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <app-stat-card label="Perte lamokana" [value]="totalPerteLamokana | ariary:2"
+                icon="fa-solid fa-triangle-exclamation" />
+        </div>
+    </section>
+
+    @if (chargement) {
+        <app-loader message="Chargement du tableau de bord..." />
+    }
+
+    @if (!chargement && messageErreur) {
+        <p class="banner error">{{ messageErreur }}</p>
+    }
+
+    @if (!chargement && !messageErreur && lots.length === 0) {
+        <app-empty-state message="Aucun lot pour le moment." icon="fa-regular fa-folder-open" />
+    }
+
+    @if (!chargement && !messageErreur && lots.length > 0) {
+        <app-card title="Derniers lots" subtitle="Vue rapide des lots existants.">
+            <div class="panel-head">
+                <a routerLink="/situation" class="btn btn-primary">Voir la situation</a>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Lot</th>
+                            <th>Date ajout</th>
+                            <th>Race</th>
+                            <th>NB initial akoho</th>
+                            <th>Prix achat</th>
+                            <th>Parent</th>
+                            <th>Perte lamokana</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (lot of lots; track lot.lot_id) {
+                        <tr>
+                            <td>{{ lot.lot_id }}</td>
+                            <td>{{ lot.date_ajout | dateFr }}</td>
+                            <td>{{ lot.race }}</td>
+                            <td>{{ lot.nombre_initial_poulet }}</td>
+                            <td>{{ lot.prix_achat | ariary:2 }}</td>
+                            <td>{{ lot.lot_parent || '-' }}</td>
+                            <td>
+                                @if (lot.lot_parent) {
+                                    {{ perteLamokana(lot.lot_id) | ariary:2 }}
+                                } @else { - }
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </app-card>
+    }
+</section>

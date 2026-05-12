@@ -1,0 +1,5 @@
+.state-empty {
+  background: #f4f5f7;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}

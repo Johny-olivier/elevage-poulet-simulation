@@ -1,0 +1,49 @@
+.workflow .step {
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.05rem;
+  display: grid;
+  gap: 0.3rem;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.workflow .step:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(14, 124, 134, 0.3);
+}
+
+.step em {
+  font-style: normal;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-700));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.step span {
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.step small {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}

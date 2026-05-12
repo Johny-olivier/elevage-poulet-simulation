@@ -1,0 +1,85 @@
+<section class="page-grid">
+    <app-page-header title="Gestion des lots"
+        subtitle="Creez et modifiez les lots manuels. Les lots d'eclosion sont crees automatiquement via les incubations."
+        icon="fa-solid fa-layer-group" />
+
+    @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+    @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+    <app-card [title]="lotIdEnEdition ? 'Modifier un lot manuel' : 'Ajouter un lot manuel'"
+        subtitle="Informations de base sur le lot.">
+        <form [formGroup]="lotForm" (ngSubmit)="submitLot()" class="form-grid four-col">
+                <label>Identifiant du lot<input formControlName="lot_id" type="text" /></label>
+                <label>Date d'ajout<input formControlName="date_ajout" type="date" /></label>
+                <label>Nombre initial de poulets<input formControlName="nombre_initial_poulet" type="number"
+                        min="0" /></label>
+                <label>
+                    Race
+                    <select formControlName="race">
+                        <option value="">Choisir une race</option>
+                        @for (race of races; track race.race) {
+                        <option [value]="race.race">{{ race.race }} - {{ race.libelle || 'Sans libelle' }}</option>
+                        }
+                    </select>
+                </label>
+                <label>Age en semaine<input formControlName="age_semaine" type="number" min="0" /></label>
+                <label>Prix d'achat (Ar)<input formControlName="prix_achat" type="number" min="0" /></label>
+                <label>Notes<input formControlName="notes" type="text" /></label>
+
+                <div class="actions-row">
+                    <button class="btn btn-primary" [disabled]="enregistrement" type="submit">
+                        {{ lotIdEnEdition ? 'Enregistrer modification' : 'Creer lot manuel' }}
+                    </button>
+                    @if (lotIdEnEdition) { <button class="btn btn-muted" type="button"
+                        (click)="cancelEditLot()">Annuler</button> }
+                </div>
+            </form>
+    </app-card>
+
+    <app-card title="Lots enregistres" subtitle="Suivi des lots existants et des lots parents.">
+        @if (chargement) { <app-loader message="Chargement des lots..." /> }
+        @if (!chargement && !messageErreur && lots.length === 0) { <app-empty-state
+            message="Aucun lot enregistre." /> }
+        @if (!chargement && !messageErreur && lots.length > 0) {
+        <div class="table-wrap">
+            <table class="table table-striped table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Lot</th>
+                        <th>Date d'ajout</th>
+                        <th>Race</th>
+                        <th>Nb poulet initial</th>
+                        <th>Lahy</th>
+                        <th>Vavy</th>
+                        <th>Age initial</th>
+                        <th>Prix d'achat</th>
+                        <th>Lot parent</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (lot of lots; track lot.lot_id) {
+                    <tr>
+                        <td>{{ lot.lot_id }}</td>
+                        <td>{{ lot.date_ajout | dateFr }}</td>
+                        <td>{{ lot.race }}</td>
+                        <td>{{ lot.nombre_initial_poulet }}</td>
+                        <td>{{ getSexesLot(lot).lahy }}</td>
+                        <td>{{ getSexesLot(lot).vavy }}</td>
+                        <td>S{{ lot.age_semaine }}</td>
+                        <td>{{ lot.prix_achat | ariary:2 }}</td>
+                        <td>{{ lot.lot_parent || '-' }}</td>
+                        <td class="actions-cell">
+                            <button class="btn btn-mini btn-primary" type="button"
+                                (click)="beginEditLot(lot)">Modifier</button>
+                            <button class="btn btn-mini btn-danger" type="button"
+                                (click)="supprimerLot(lot.lot_id)">Supprimer</button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </app-card>
+</section>

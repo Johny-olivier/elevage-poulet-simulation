@@ -1,0 +1,5 @@
+créer une fonction qui va avoir le poids d'un poule "getPoidsAkoho(race, dateDebut, dateFin)"
+dateDebut : debut qu'il a mangé de nourriture (une vrai date pas semaine)
+datefin : fin qu'il a mangé de nourriture (une vrai date pas semaine)
+
+ça retourne le poids exacte en gramme d'un akoho (poulet)

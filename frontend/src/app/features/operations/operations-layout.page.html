@@ -1,0 +1,14 @@
+<section class="page-grid">
+    <app-page-header title="Operations quotidiennes"
+        subtitle="Enregistrez et suivez les mortalites et pontes. Les incubations sont calculees automatiquement." icon="fa-solid fa-clipboard-check" />
+
+    <nav class="sub-nav">
+        <a routerLink="mortalites" routerLinkActive="active"><i
+                class="fa-solid fa-heart-crack"></i><span>Mortalites</span></a>
+        <a routerLink="pontes" routerLinkActive="active"><i class="fa-solid fa-egg"></i><span>Pontes</span></a>
+        <a routerLink="incubations" routerLinkActive="active"><i
+                class="fa-solid fa-temperature-high"></i><span>Incubations auto</span></a>
+    </nav>
+
+    <router-outlet />
+</section>

@@ -1,0 +1,61 @@
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i class="fa-solid fa-egg"></i></div>
+      <div class="brand-text">
+        <span class="brand-title">ETU004282</span>
+        <span class="brand-subtitle">Gestion de ferme</span>
+      </div>
+    </div>
+
+    <nav class="nav-block">
+      <p class="nav-title">Pilotage</p>
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/situation" routerLinkActive="active">
+        <i class="fa-solid fa-table-list"></i>
+        <span>Situation</span>
+      </a>
+    </nav>
+
+    <nav class="nav-block">
+      <p class="nav-title">Donnees</p>
+      <a routerLink="/referentiels/races" routerLinkActive="active">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Referentiels</span>
+      </a>
+      <a routerLink="/lots" routerLinkActive="active">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Lots</span>
+      </a>
+      <a routerLink="/operations/mortalites" routerLinkActive="active">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <span>Operations</span>
+      </a>
+    </nav>
+
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">
+          <span>Tableau de pilotage</span>
+          <small>Suivi moderne de l'elevage</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a routerLink="/lots" class="btn btn-primary btn-mini">
+          <i class="fa-solid fa-plus"></i>
+          Nouveau lot
+        </a>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

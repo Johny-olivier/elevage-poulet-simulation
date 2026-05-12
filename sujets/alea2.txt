@@ -1,0 +1,10 @@
+ancien prix de vente = 15 Ar
+
+doit être changé en : 
+    - prix de vente femele = 15 Ar
+    - prix de vente male = 20 Ar
+
+configuration atody : 
+% male = 45%
+% femele = 55 % 
+% lamokana = 0 %

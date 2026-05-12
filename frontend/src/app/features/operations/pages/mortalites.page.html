@@ -1,0 +1,129 @@
+<section class="page-grid">
+  @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+  @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+  <app-card [title]="idEnEdition ? 'Modifier une mortalite' : 'Ajouter une mortalite'" subtitle="Suivi des pertes par lot.">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid four-col">
+        <label>Lot
+          <select formControlName="lot_id">
+            <option value="">Choisir un lot</option>
+            @for (lot of lots; track lot.lot_id) { <option [value]="lot.lot_id">{{ lot.lot_id }}</option> }
+          </select>
+        </label>
+        <label>
+          Date mortalite
+          <input formControlName="date_mortalite" type="date" [attr.min]="dateMinMortalite || null" />
+        </label>
+        <label>
+          Nombre total de morts
+          <input formControlName="nombre_morts" type="number" min="1" />
+        </label>
+        <label>Commentaire<input formControlName="commentaire" type="text" /></label>
+        <div class="actions-row">
+          <button class="btn btn-danger" [disabled]="enregistrement" type="submit">
+            {{ idEnEdition ? 'Enregistrer modification' : 'Ajouter mortalite' }}
+          </button>
+          @if (idEnEdition) { <button class="btn btn-muted" type="button" (click)="cancelEdit()">Annuler</button> }
+        </div>
+      </form>
+  </app-card>
+
+  <app-card title="Historique des mortalites" subtitle="Derniers enregistrements par lot.">
+    @if (chargement) { <app-loader message="Chargement des mortalites..." /> }
+    @if (!chargement && lignes.length === 0) { <app-empty-state message="Aucune mortalite enregistree." /> }
+    @if (!chargement && lignes.length > 0) {
+      <div class="table-wrap">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Lot</th>
+              <th>Date</th>
+              <th>Morts</th>
+              <th>Lahy</th>
+              <th>Vavy</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lignes; track row.mortalite_id) {
+              <tr>
+                <td>{{ row.mortalite_id }}</td>
+                <td>{{ row.lot_id }}</td>
+                <td>{{ row.date_mortalite | dateFr }}</td>
+                <td>{{ row.nombre_morts }}</td>
+                <td>{{ row.nb_morts_lahy ?? (row.sexe === 'L' ? row.nombre_morts : 0) }}</td>
+                <td>{{ row.nb_morts_vavy ?? (row.sexe === 'V' ? row.nombre_morts : 0) }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-mini btn-primary" type="button" (click)="beginEdit(row)">Modifier</button>
+                  <button class="btn btn-mini btn-danger" type="button" (click)="remove(row.mortalite_id)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+
+  <dialog #dialogConflit class="mortalite-dialog" (cancel)="annulerDialog($event)" (click)="fermerModalParBackdrop($event)">
+    @if (conflitMortalite) {
+      <div class="mortalite-modal">
+        <div class="mortalite-modal-head">
+          <button class="btn btn-icon" type="button" (click)="fermerModalConflit()" aria-label="Fermer le modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="mortalite-alert">
+          <strong>Conflit de repartition</strong>
+          <p>{{ texteConflitMortalite }}</p>
+        </div>
+
+        <div class="mortalite-modal-grid">
+          <div class="mortalite-metric">
+            <span>Repartition voulue</span>
+            <strong>{{ conflitMortalite.wanted.nb_morts_lahy }} Lahy / {{ conflitMortalite.wanted.nb_morts_vavy }} Vavy</strong>
+          </div>
+          <div class="mortalite-metric">
+            <span>Disponibles</span>
+            <strong>{{ conflitMortalite.disponibles.nb_lahy }} Lahy / {{ conflitMortalite.disponibles.nb_vavy }} Vavy</strong>
+          </div>
+        </div>
+
+        <div class="mortalite-choice mortalite-choice-primary">
+          <div>
+            <span class="mortalite-choice-tag">Choix 1</span>
+            <strong>Completer avec l'autre sexe</strong>
+            <p>{{ texteOptionAvecAutreSexe }}</p>
+          </div>
+          <button class="btn btn-primary" type="button" (click)="confirmerStrategie('REPARTIR_AUTRE_SEXE')">
+            Completer la mortalite
+          </button>
+        </div>
+
+        <div class="mortalite-choice">
+          <div>
+            <span class="mortalite-choice-tag">Choix 2</span>
+            <strong>Garder seulement le possible</strong>
+            <p>{{ texteOptionPartielle }}</p>
+          </div>
+          <button class="btn btn-muted" type="button" (click)="confirmerStrategie('SEULEMENT_POSSIBLE')">
+            Enregistrer en partiel
+          </button>
+        </div>
+
+        <div class="mortalite-choice cancel">
+          <div>
+            <span class="mortalite-choice-tag">Choix 3</span>
+            <strong>Refuser l'action</strong>
+            <p>Refuser totalement l action et ne rien enregistrer.</p>
+          </div>
+          <button class="btn btn-danger" type="button" (click)="fermerModalConflit()">
+            Refuser l'action
+          </button>
+        </div>
+      </div>
+    }
+  </dialog>
+</section>

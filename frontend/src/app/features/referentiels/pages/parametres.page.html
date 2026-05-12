@@ -1,0 +1,63 @@
+<section class="page-grid">
+  @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+  @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+  <app-card [title]="raceEnEdition ? 'Modifier un parametre' : 'Definir les parametres'" subtitle="Valeurs economiques par race.">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid four-col">
+        <label>Race
+          <select formControlName="race">
+            <option value="">Choisir une race</option>
+            @for (race of races; track race.race) { <option [value]="race.race">{{ race.race }}</option> }
+          </select>
+        </label>
+        <label>Prix unitaire sakafo (Ar/g)<input formControlName="prix_nourriture_par_gramme" type="number" min="0" /></label>
+        <label>Prix vente Vavy (Ar/g)<input formControlName="prix_vente_femelle_par_gramme" type="number" min="0" /></label>
+        <label>Prix vente Lahy (Ar/g)<input formControlName="prix_vente_male_par_gramme" type="number" min="0" /></label>
+        <label>Prix de vente atody (Ar/unite)<input formControlName="prix_oeuf" type="number" min="0" /></label>
+        <div class="actions">
+          <button class="btn btn-success" [disabled]="enregistrement" type="submit">
+            {{ raceEnEdition ? 'Enregistrer modification' : 'Enregistrer parametres' }}
+          </button>
+          @if (raceEnEdition) {
+            <button class="btn btn-muted" type="button" (click)="cancelEdit()">Annuler</button>
+          }
+        </div>
+      </form>
+  </app-card>
+
+  <app-card title="Parametres enregistres" subtitle="Consultez et ajustez les valeurs par race.">
+    @if (chargement) { <app-loader message="Chargement des parametres..." /> }
+    @if (!chargement && lignes.length === 0) { <app-empty-state message="Aucun parametre enregistre." /> }
+    @if (!chargement && lignes.length > 0) {
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Race</th>
+              <th>Prix unitaire sakafo</th>
+              <th>Prix vente Vavy</th>
+              <th>Prix vente Lahy</th>
+              <th>Prix de vente atody</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lignes; track row.race) {
+              <tr>
+                <td>{{ row.race }}</td>
+                <td>{{ row.prix_nourriture_par_gramme | ariary }}/g</td>
+                <td>{{ row.prix_vente_femelle_par_gramme | ariary }}/g</td>
+                <td>{{ row.prix_vente_male_par_gramme | ariary }}/g</td>
+                <td>{{ row.prix_oeuf | ariary }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-mini btn-primary" type="button" (click)="beginEdit(row)">Modifier</button>
+                  <button class="btn btn-mini btn-danger" type="button" (click)="remove(row.race)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+</section>

@@ -1,0 +1,24 @@
+<section class="page-grid">
+  <app-page-header
+    title="Referentiels"
+    subtitle="Centralisez les parametres de base de l'elevage."
+    icon="fa-solid fa-sliders"
+  />
+
+  <nav class="sub-nav">
+    <a routerLink="races" routerLinkActive="active">
+      <i class="fa-solid fa-dna"></i>
+      <span>Races</span>
+    </a>
+    <a routerLink="croissance" routerLinkActive="active">
+      <i class="fa-solid fa-weight-scale"></i>
+      <span>Suivi croissance</span>
+    </a>
+    <a routerLink="parametres" routerLinkActive="active">
+      <i class="fa-solid fa-sack-dollar"></i>
+      <span>Parametres eco</span>
+    </a>
+  </nav>
+
+  <router-outlet />
+</section>

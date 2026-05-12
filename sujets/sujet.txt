@@ -1,0 +1,186 @@
+SYSTEME DE GESTION D'ELEVAGE DE POULETS
+
+STACK TECHNIQUE
+- Base de données : SQL Server (exécuté dans Docker sur Ubuntu)
+- Backend : Node.js
+- Frontend : Angular moderne (utilisant @if, @for, ... et les nouvelles fonctionnalités) + CSS + Bootstrap + Font Awesome (icônes)
+
+
+1. OBJECTIF DU SYSTEME
+
+On souhaite concevoir un système informatique permettant de gérer facilement un élevage de poulets.
+
+Le système doit permettre de suivre et d'analyser plusieurs informations importantes comme :
+
+- le bénéfice généré par chaque race de poulet
+- le nombre de poulets morts
+- la quantité de nourriture consommée
+- l'évolution du poids des poulets
+- la production d'œufs
+- les dépenses et revenus associés à chaque groupe de poulets
+
+Pour faciliter la gestion, les poulets seront organisés en LOTS.
+
+
+
+2. TABLEAU DES LOTS
+
+Chaque groupe de poulets est représenté par un LOT.
+
+Un lot contient un ensemble de poulets ayant les mêmes caractéristiques au moment de leur entrée dans l'élevage.
+
+Exemple de tableau LOT :
+
+lot_id | date_ajout | nombre_initial_poulet | race | age_semaine | prix_achat | lot_parent
+-----------------------------------------------------------------------------------------
+LOT-1  | 2026-01-01 | 500                   | R1   | S0          | 200000 Ar  | null
+LOT-2  | 2026-01-10 | 50                    | R1   | S0          | 0          | LOT-1
+
+
+Signification :
+
+- lot_id : identifiant du lot
+- date_ajout : date d'entrée du lot dans le système
+- nombre_initial_poulet : nombre de poulets au départ
+- race : race du poulet
+- age_semaine : âge en semaine
+- prix_achat : prix d'achat du lot
+- lot_parent : lot d'origine si ce lot provient d'œufs
+
+
+
+3. TABLEAU DE SUIVI DE CROISSANCE ET NOURRITURE
+
+Le système doit suivre l'évolution du poids et de la nourriture consommée par race et par semaine.
+
+Exemple de tableau :
+
+semaine | race | variation_poids | nourriture_semaine
+-------------------------------------------------------
+S0      | R1   | 150g            | null
+S1      | R1   | +30g            | 60g
+S2      | R1   | +35g            | 70g
+
+S0      | R2   | 80g             | null
+S1      | R2   | +50g            | 90g
+S2      | R2   | +31g            | 50g
+
+
+Signification :
+
+- S0 représente le poids initial
+- variation_poids : augmentation du poids durant la semaine
+- nourriture_semaine : nourriture consommée durant la semaine
+
+Au moment des calculs, la nourriture sera convertie en consommation par jour pour permettre un calcul précis avec le filtre de date.
+
+
+
+4. TABLEAU DES PARAMETRES ECONOMIQUES PAR RACE
+
+Chaque race possède ses propres paramètres économiques.
+
+Exemple de tableau :
+
+race | prix_nourriture_par_gramme | prix_vente_poulet_par_gramme | prix_oeuf
+----------------------------------------------------------------------------
+R1   | 1000 Ar                    | 5 Ar                          | 800 Ar
+R2   | 900 Ar                     | 6 Ar                          | 700 Ar
+
+
+
+5. TABLEAU DES OEUFS RECENSES
+
+Ce tableau permet d'enregistrer les œufs pondus par un lot.
+
+lot | date_ponte | nombre_oeufs
+--------------------------------
+LOT-1 | 2026-01-10 | 120
+LOT-1 | 2026-01-15 | 90
+LOT-2 | 2026-01-20 | 40
+
+
+
+6. TABLEAU DES INCUBATIONS
+
+Ce tableau indique quels œufs sont incubés et à quelle date.
+
+lot | date_ponte | nombre_oeufs | date_incubation
+--------------------------------------------------
+LOT-1 | 2026-01-10 | 100 | 2026-01-15
+LOT-1 | 2026-01-15 | 80  | 2026-01-20
+
+
+
+7. FILTRE DE DATE
+
+Le système possède un filtre de date pour consulter la situation de l'élevage à une date donnée.
+
+Exemple :
+
+date_selectionnee = 2 janvier 2026
+
+Toutes les statistiques sont calculées selon cette date.
+
+
+
+8. TABLEAU DE SITUATION D'UN LOT
+
+Le système doit afficher une situation complète pour chaque lot.
+
+Exemple de tableau de situation :
+
+lot | nombre_poulets | prix_achat | nourriture_totale | cout_nourriture | morts | poids_moyen | valeur_poulets | oeufs_non_incubes | valeur_oeufs | benefice_estime
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+LOT-1 | 480 | 200000 Ar | 5 kg | 1 000 000 Ar | 20 | 1.5 kg | 3 600 000 Ar | 50 | 40 000 Ar | 2 440 000 Ar
+LOT-2 | 50  | 0         | 500 g | 100 000 Ar | 2 | 1.2 kg | 300 000 Ar | 10 | 8 000 Ar | 208 000 Ar
+
+
+
+Signification des colonnes :
+
+- nombre_poulets : nombre actuel de poulets
+- prix_achat : prix d'achat initial du lot
+- nourriture_totale : nourriture consommée
+- cout_nourriture : coût total de la nourriture
+- morts : nombre de poulets morts
+- poids_moyen : poids moyen d'un poulet
+- valeur_poulets : prix potentiel de vente
+- oeufs_non_incubes : œufs encore disponibles
+- valeur_oeufs : valeur estimée des œufs
+- benefice_estime : bénéfice calculé
+
+
+
+9. FORMULE DU BENEFICE ESTIME
+
+benefice_estime =
+(valeur_poulets)
++ (valeur_oeufs)
+- (prix_achat)
+- (cout_nourriture)
+
+
+
+10. CREATION D'UN NOUVEAU LOT
+
+Lorsqu'un groupe d'œufs incubés éclot :
+
+- un nouveau lot est créé
+- ce lot possède un lien avec son lot parent
+- le prix d'achat du nouveau lot est égal à 0
+- il possède ensuite son propre suivi de croissance
+
+
+
+11. AJOUT MANUEL D'UN LOT
+
+Le système doit permettre d'ajouter un lot manuellement.
+
+Informations à saisir :
+
+lot_id | date_ajout | nombre_poulet | race | age_semaine | prix_achat
+---------------------------------------------------------------------
+LOT-10 | 2026-02-01 | 300 | R2 | S0 | 150000 Ar
+
+Contrairement aux lots issus d'un autre lot, ces lots ont un coût d'achat réel.

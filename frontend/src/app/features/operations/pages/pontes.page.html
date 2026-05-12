@@ -1,0 +1,59 @@
+<section class="page-grid">
+  @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+  @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+  <app-card [title]="cleEnEdition ? 'Modifier une ponte' : 'Ajouter une ponte'" subtitle="Recensement des oeufs par lot.">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid four-col">
+        <label>Lot
+          <select formControlName="lot_id">
+            <option value="">Choisir un lot</option>
+            @for (lot of lots; track lot.lot_id) { <option [value]="lot.lot_id">{{ lot.lot_id }}</option> }
+          </select>
+        </label>
+        <label>
+          Date ponte
+          <input formControlName="date_ponte" type="date" [attr.min]="dateMinPonte || null" />
+        </label>
+        <label>Nombre oeufs recenses<input formControlName="nombre_oeufs" type="number" min="0" /></label>
+        <label>Remarque<input formControlName="remarque" type="text" /></label>
+        <div class="actions-row">
+          <button class="btn btn-primary" [disabled]="enregistrement" type="submit">
+            {{ cleEnEdition ? 'Enregistrer modification' : 'Ajouter ponte' }}
+          </button>
+          @if (cleEnEdition) { <button class="btn btn-muted" type="button" (click)="cancelEdit()">Annuler</button> }
+        </div>
+      </form>
+  </app-card>
+
+  <app-card title="Journal des pontes" subtitle="Historique par lot et date.">
+    @if (chargement) { <app-loader message="Chargement des pontes..." /> }
+    @if (!chargement && lignes.length === 0) { <app-empty-state message="Aucune ponte enregistree." /> }
+    @if (!chargement && lignes.length > 0) {
+      <div class="table-wrap">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Lot</th>
+              <th>Date</th>
+              <th>Oeufs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lignes; track row.lot_id + '-' + row.date_ponte) {
+              <tr>
+                <td>{{ row.lot_id }}</td>
+                <td>{{ row.date_ponte | dateFr }}</td>
+                <td>{{ row.nombre_oeufs }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-mini btn-primary" type="button" (click)="beginEdit(row)">Modifier</button>
+                  <button class="btn btn-mini btn-danger" type="button" (click)="remove(row)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+</section>

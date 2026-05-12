@@ -1,0 +1,72 @@
+<section class="page-grid">
+  @if (messageErreur) { <p class="banner error">{{ messageErreur }}</p> }
+  @if (messageSucces) { <p class="banner success">{{ messageSucces }}</p> }
+
+  <app-card [title]="edition ? 'Modifier un suivi' : 'Ajouter un suivi'" subtitle="Gains hebdomadaires et nutrition par race.">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid four-col">
+        <label>Race
+          <select formControlName="race">
+            <option value="">Choisir une race</option>
+            @for (race of races; track race.race) { <option [value]="race.race">{{ race.race }}</option> }
+          </select>
+        </label>
+        <label>Semaine<input formControlName="semaine" type="number" min="0" /></label>
+        <label>Gain de poids hebdomadaire (g)<input formControlName="variation_poids" type="number" min="0" /></label>
+        <label>Sakafo lany par semaine (g)<input formControlName="nourriture_semaine" type="number" min="0" /></label>
+        <div class="actions">
+          <button class="btn btn-warning" [disabled]="enregistrement" type="submit">
+            {{ edition ? 'Enregistrer modification' : 'Ajouter suivi' }}
+          </button>
+          @if (edition) {
+            <button class="btn btn-muted" type="button" (click)="cancelEdit()">Annuler</button>
+          }
+        </div>
+      </form>
+  </app-card>
+
+  <app-card title="Table de croissance" subtitle="Historique des gains et consommations.">
+    @if (chargement) { <app-loader message="Chargement du suivi..." /> }
+    @if (!chargement && suivis.length === 0) { <app-empty-state message="Aucun suivi enregistre." /> }
+    @if (!chargement && suivis.length > 0) {
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Race</th>
+              <th>Semaine</th>
+              <th>Gain de poids</th>
+              <th>Sakafo lany</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of suivis; track row.race + '-' + row.semaine) {
+              <tr>
+                <td>{{ row.race }}</td>
+                <td>S{{ row.semaine }}</td>
+                <td>
+                  @if (row.semaine === 0) {
+                    <span class="badge">Initial</span> {{ row.variation_poids | poids }}
+                  } @else {
+                    +{{ row.variation_poids | poids }}
+                  }
+                </td>
+                <td>
+                  @if (row.semaine === 0) {
+                    -
+                  } @else {
+                    {{ row.nourriture_semaine | poids }}
+                  }
+                </td>
+                <td class="actions-cell">
+                  <button class="btn btn-mini btn-primary" type="button" (click)="beginEdit(row)">Modifier</button>
+                  <button class="btn btn-mini btn-danger" type="button" (click)="remove(row)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+</section>

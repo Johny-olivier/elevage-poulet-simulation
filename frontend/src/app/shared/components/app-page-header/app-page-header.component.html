@@ -1,0 +1,14 @@
+<header class="page-head page-head--component">
+    <div class="title-wrap">
+        @if (icon) {
+        <span class="icon-wrap"><i [class]="icon"></i></span>
+        }
+        <div>
+            <h1>{{ title }}</h1>
+            @if (subtitle) {
+            <p>{{ subtitle }}</p>
+            }
+        </div>
+    </div>
+    <ng-content />
+</header>
